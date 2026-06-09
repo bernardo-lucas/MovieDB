@@ -199,7 +199,7 @@ async function toggleWatched(r) {
 .sv-empty svg { opacity: 0.3; }
 
 @media (max-width: 768px) {
-  .sv-empty { padding-bottom: 35%; font-size: 0.85rem; }
+  .sv-empty { padding-bottom: 50%; font-size: 0.85rem; }
   .sv-empty svg { width: 48px; height: 48px; }
 }
 
