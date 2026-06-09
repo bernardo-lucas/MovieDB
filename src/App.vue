@@ -1,7 +1,6 @@
 <template>
 <AppLogin v-if="!auth.user" />
 
-  <!-- Aguarda o perfil carregar antes de decidir o que mostrar -->
   <div v-else-if="auth.profileLoading" class="app-loading">
     <span class="app-loading-logo">MOVIE<em :style="`color:${accent}`">DB</em></span>
   </div>
@@ -18,39 +17,19 @@
         <div class="tb-logo">MOVIE<span :style="`color:${accent}`">DB</span></div>
 
         <nav class="tb-nav">
-          <button
-            class="tb-item"
-            :class="{ active: view === 'explore' }"
-            style="--item-color: var(--red)"
-            @click="view = 'explore'"
-          >
+          <button class="tb-item" :class="{ active: view === 'explore' }" style="--item-color: var(--red)" @click="view = 'explore'">
             <span class="tb-sq" style="background:var(--red);"></span>
             Explorar
           </button>
-          <button
-            class="tb-item"
-            :class="{ active: view === 'watched' }"
-            style="--item-color: var(--blue)"
-            @click="view = 'watched'"
-          >
+          <button class="tb-item" :class="{ active: view === 'watched' }" style="--item-color: var(--blue)" @click="view = 'watched'">
             <span class="tb-sq" style="background:var(--blue);"></span>
             Assistidos
           </button>
-          <button
-            class="tb-item"
-            :class="{ active: view === 'wishlist' }"
-            style="--item-color: var(--yellow)"
-            @click="view = 'wishlist'"
-          >
+          <button class="tb-item" :class="{ active: view === 'wishlist' }" style="--item-color: var(--yellow)" @click="view = 'wishlist'">
             <span class="tb-sq" style="background:var(--yellow);"></span>
             Desejos
           </button>
-          <button
-            class="tb-item"
-            :class="{ active: view === 'search' }"
-            style="--item-color: var(--green)"
-            @click="view = 'search'"
-          >
+          <button class="tb-item" :class="{ active: view === 'search' }" style="--item-color: var(--green)" @click="view = 'search'">
             <span class="tb-sq" style="background:var(--green);"></span>
             Buscar
           </button>
@@ -67,7 +46,6 @@
             </button>
 
             <div v-if="dropdownOpen" class="tb-dropdown">
-
               <div class="tb-dd-header">
                 <span class="tb-dd-avatar">{{ userInitial }}</span>
                 <div>
@@ -113,11 +91,61 @@
                   Sair da conta
                 </button>
               </div>
-
             </div>
           </div>
+
+          <button class="tb-hamburger" @click="drawerOpen = true">
+            <span></span><span></span><span></span>
+          </button>
         </div>
       </header>
+
+      <!-- Mobile drawer -->
+      <Teleport to="body">
+        <div v-if="drawerOpen" class="drawer-backdrop" @click="drawerOpen = false"></div>
+        <div class="drawer" :class="{ open: drawerOpen }">
+          <div class="drawer-head">
+            <div class="drawer-user">
+              <span class="tb-avatar">{{ userInitial }}</span>
+              <div>
+                <div class="drawer-name">{{ auth.profile?.first_name || auth.user?.email?.split('@')[0] }}</div>
+                <div class="drawer-email">{{ auth.user?.email }}</div>
+              </div>
+            </div>
+            <button class="drawer-close" @click="drawerOpen = false">✕</button>
+          </div>
+
+          <nav class="drawer-nav">
+            <button class="drawer-item" :class="{ active: view === 'explore' }" @click="navigate('explore')">
+              <span class="tb-sq" style="background:var(--red)"></span>
+              Explorar
+            </button>
+            <button class="drawer-item" :class="{ active: view === 'watched' }" @click="navigate('watched')">
+              <span class="tb-sq" style="background:var(--blue)"></span>
+              Assistidos
+            </button>
+            <button class="drawer-item" :class="{ active: view === 'wishlist' }" @click="navigate('wishlist')">
+              <span class="tb-sq" style="background:var(--yellow)"></span>
+              Desejos
+            </button>
+            <button class="drawer-item" :class="{ active: view === 'search' }" @click="navigate('search')">
+              <span class="tb-sq" style="background:var(--green)"></span>
+              Buscar
+            </button>
+          </nav>
+
+          <div class="drawer-footer">
+            <button class="drawer-item" @click="openFamilyFromDrawer">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1L8.5 5.5H13L9.5 8.5L11 13L7 10L3 13L4.5 8.5L1 5.5H5.5L7 1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              Família
+            </button>
+            <button class="drawer-item drawer-logout" @click="auth.logout()">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5 2H2.5A1.5 1.5 0 001 3.5v7A1.5 1.5 0 002.5 12H5M9 10l3-3-3-3M12 7H5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Sair da conta
+            </button>
+          </div>
+        </div>
+      </Teleport>
 
       <div class="content-pane">
         <div class="content-inner">
@@ -176,17 +204,19 @@ import FamilyModal from './components/FamilyModal.vue'
 const auth        = useAuthStore()
 const moviesStore = useMoviesStore()
 const accent      = randomBrandColor()
-const view   = ref('explore')
+const view        = ref('explore')
 
 const needsOnboarding = ref(false)
 watch(() => auth.profileLoading, (loading) => {
   if (!loading) needsOnboarding.value = !auth.profile?.onboarding_done
 }, { immediate: true })
-const activeMovie    = ref(null)
-const allUsers       = ref([])
-const dropdownOpen   = ref(false)
-const userMenuRef    = ref(null)
+
+const activeMovie     = ref(null)
+const allUsers        = ref([])
+const dropdownOpen    = ref(false)
+const userMenuRef     = ref(null)
 const familyModalOpen = ref(false)
+const drawerOpen      = ref(false)
 
 const userInitial = computed(() =>
   (auth.profile?.first_name?.[0] || auth.user?.email?.[0] || '?').toUpperCase()
@@ -200,6 +230,11 @@ function onClickOutside(e) {
   if (userMenuRef.value && !userMenuRef.value.contains(e.target)) {
     dropdownOpen.value = false
   }
+}
+
+function navigate(v) {
+  view.value = v
+  drawerOpen.value = false
 }
 
 onMounted(async () => {
@@ -220,6 +255,11 @@ function openModal(movie) {
 
 function openFamily() {
   dropdownOpen.value = false
+  familyModalOpen.value = true
+}
+
+function openFamilyFromDrawer() {
+  drawerOpen.value = false
   familyModalOpen.value = true
 }
 

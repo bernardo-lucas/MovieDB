@@ -256,8 +256,11 @@ async function toggleWatched(r) {
   align-items: center;
 }
 
+@media (max-width: 768px) {
+  .sv-input-wrap { padding: 0 1rem 1rem; }
+  .search-result-row { padding: 0.65rem 1rem; }
+}
 @media (max-width: 480px) {
   .r-actions { flex-direction: column; gap: 0.3rem; }
-  .sr-btn { font-size: 0.7rem; padding: 0.25rem 0.6rem; }
 }
 </style>

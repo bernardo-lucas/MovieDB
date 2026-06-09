@@ -438,4 +438,9 @@ async function toggleWatched(m) {
 @media (max-width: 900px) {
   .ex-bottom-grid { grid-template-columns: 1fr; }
 }
+@media (max-width: 768px) {
+  .ex-section { padding: 0 1rem 1rem; }
+  .ex-section-top { padding-top: 1rem; }
+  .ex-main-title h2 { font-size: 2.2rem; }
+}
 </style>
