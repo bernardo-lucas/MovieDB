@@ -87,10 +87,9 @@
                   Meu perfil
                   <span class="tb-dd-soon">em breve</span>
                 </button>
-                <button class="tb-dd-item" disabled>
+                <button class="tb-dd-item" @click="openFamily">
                   <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 1L8.5 5.5H13L9.5 8.5L11 13L7 10L3 13L4.5 8.5L1 5.5H5.5L7 1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
                   Família
-                  <span class="tb-dd-soon">em breve</span>
                 </button>
               </div>
 
@@ -150,12 +149,19 @@
       @close="activeMovie = null"
       @saved="activeMovie = null"
     />
+
+    <FamilyModal
+      v-if="familyModalOpen"
+      @close="familyModalOpen = false"
+      @changed="onFamilyChanged"
+    />
   </template>
 </template>
 
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useAuthStore } from './stores/auth'
+import { useMoviesStore } from './stores/movies'
 import { supabase } from './lib/supabase'
 import AppLogin from './components/AppLogin.vue'
 import AppOnboarding from './components/AppOnboarding.vue'
@@ -165,19 +171,22 @@ import MovieModal from './components/MovieModal.vue'
 import WatchlistView from './components/WatchlistView.vue'
 import ExploreView from './components/ExploreView.vue'
 import SearchView from './components/SearchView.vue'
+import FamilyModal from './components/FamilyModal.vue'
 
-const auth   = useAuthStore()
-const accent = randomBrandColor()
+const auth        = useAuthStore()
+const moviesStore = useMoviesStore()
+const accent      = randomBrandColor()
 const view   = ref('explore')
 
 const needsOnboarding = ref(false)
 watch(() => auth.profileLoading, (loading) => {
   if (!loading) needsOnboarding.value = !auth.profile?.onboarding_done
 }, { immediate: true })
-const activeMovie = ref(null)
-const allUsers = ref([])
-const dropdownOpen = ref(false)
-const userMenuRef = ref(null)
+const activeMovie    = ref(null)
+const allUsers       = ref([])
+const dropdownOpen   = ref(false)
+const userMenuRef    = ref(null)
+const familyModalOpen = ref(false)
 
 const userInitial = computed(() =>
   (auth.profile?.first_name?.[0] || auth.user?.email?.[0] || '?').toUpperCase()
@@ -201,10 +210,24 @@ onMounted(async () => {
   } else if (auth.user) {
     allUsers.value = [{ id: auth.user.id, email: auth.user.email }]
   }
+  moviesStore.setFamilyMembers(allUsers.value.map(u => u.id))
 })
 onBeforeUnmount(() => document.removeEventListener('click', onClickOutside))
 
 function openModal(movie) {
   activeMovie.value = movie
+}
+
+function openFamily() {
+  dropdownOpen.value = false
+  familyModalOpen.value = true
+}
+
+async function onFamilyChanged() {
+  const { data } = await supabase.from('profiles').select('id, email, first_name, last_name, family_id')
+  if (data && data.length) allUsers.value = data
+  else if (auth.user) allUsers.value = [{ id: auth.user.id, email: auth.user.email }]
+  moviesStore.setFamilyMembers(allUsers.value.map(u => u.id))
+  await Promise.all([moviesStore.fetchWatched(), moviesStore.fetchWatchlist()])
 }
 </script>

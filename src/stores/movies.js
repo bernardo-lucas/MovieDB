@@ -6,13 +6,24 @@ export const useMoviesStore = defineStore('movies', () => {
   const watched = ref([])
   const watchlist = ref([])
   const loading = ref(false)
+  const familyMemberIds = ref([])
+
+  function setFamilyMembers(userIds) {
+    familyMemberIds.value = userIds
+  }
 
   async function fetchWatched() {
     loading.value = true
-    const { data: reviews, error } = await supabase
+    let query = supabase
       .from('reviews')
       .select('*, movies(*)')
       .order('watched_at', { ascending: false })
+
+    if (familyMemberIds.value.length > 0) {
+      query = query.in('user_id', familyMemberIds.value)
+    }
+
+    const { data: reviews, error } = await query
 
     if (!error && reviews) {
       const map = {}
@@ -27,10 +38,16 @@ export const useMoviesStore = defineStore('movies', () => {
   }
 
   async function fetchWatchlist() {
-    const { data } = await supabase
+    let query = supabase
       .from('watchlist')
       .select('*, movies(*)')
       .order('created_at', { ascending: false })
+
+    if (familyMemberIds.value.length > 0) {
+      query = query.in('added_by', familyMemberIds.value)
+    }
+
+    const { data } = await query
     watchlist.value = (data || []).map(w => ({ ...w.movies, watchlist_id: w.id }))
   }
 
@@ -142,6 +159,7 @@ export const useMoviesStore = defineStore('movies', () => {
 
   return {
     watched, watchlist, loading,
+    setFamilyMembers,
     fetchWatched, fetchWatchlist,
     addToWatchlist, removeFromWatchlist,
     saveReview, deleteReview, removeWatched, markMovieAsWatched, ensureMovie,
