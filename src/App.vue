@@ -18,7 +18,7 @@
 
         <nav class="tb-nav">
           <button class="tb-item" :class="{ active: view === 'explore' }" style="--item-color: var(--red)" @click="view = 'explore'">
-            <span class="nav-icon" style="background:var(--red)"><PhGlobe :size="12" weight="fill" /></span>
+            <span class="nav-icon" style="background:var(--red)"><PhCompass :size="12" weight="fill" /></span>
             Explorar
           </button>
           <button class="tb-item" :class="{ active: view === 'watched' }" style="--item-color: var(--blue)" @click="view = 'watched'">
@@ -117,7 +117,7 @@
 
           <nav class="drawer-nav">
             <button class="drawer-item" :class="{ active: view === 'explore' }" @click="navigate('explore')">
-              <span class="nav-icon" style="background:var(--red)"><PhGlobe :size="13" weight="fill" /></span>
+              <span class="nav-icon" style="background:var(--red)"><PhCompass :size="13" weight="fill" /></span>
               Explorar
             </button>
             <button class="drawer-item" :class="{ active: view === 'watched' }" @click="navigate('watched')">
@@ -218,7 +218,7 @@ import WatchlistView from './components/WatchlistView.vue'
 import ExploreView from './components/ExploreView.vue'
 import SearchView from './components/SearchView.vue'
 import FamilyModal from './components/FamilyModal.vue'
-import { PhGlobe, PhEye, PhHeart, PhMagnifyingGlass } from '@phosphor-icons/vue'
+import { PhCompass, PhEye, PhHeart, PhMagnifyingGlass } from '@phosphor-icons/vue'
 
 const auth        = useAuthStore()
 const moviesStore = useMoviesStore()
