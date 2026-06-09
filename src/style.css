@@ -1085,7 +1085,12 @@ input:focus, textarea:focus {
   transition: background 0.15s, color 0.15s;
 }
 .drawer-item:hover { background: var(--beige); color: var(--black); opacity: 1; transform: none; }
-.drawer-item.active { color: var(--black); background: var(--beige); }
+.drawer-item.active {
+  color: var(--black);
+  background: transparent;
+  border-left: 3px solid var(--nav-color, var(--black));
+  padding-left: calc(1.5rem - 3px);
+}
 
 .drawer-footer {
   border-top: 1.5px solid var(--beige-border);
