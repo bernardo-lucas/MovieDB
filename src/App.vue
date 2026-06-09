@@ -117,19 +117,19 @@
 
           <nav class="drawer-nav">
             <button class="drawer-item" :class="{ active: view === 'explore' }" @click="navigate('explore')">
-              <span class="nav-icon" style="background:var(--red)"><PhCompass :size="13" weight="fill" /></span>
+              <span class="nav-icon" style="background:var(--red)"><PhCompass :size="17" weight="fill" /></span>
               Explorar
             </button>
             <button class="drawer-item" :class="{ active: view === 'watched' }" @click="navigate('watched')">
-              <span class="nav-icon" style="background:var(--blue)"><PhEye :size="13" weight="fill" /></span>
+              <span class="nav-icon" style="background:var(--blue)"><PhEye :size="17" weight="fill" /></span>
               Assistidos
             </button>
             <button class="drawer-item" :class="{ active: view === 'wishlist' }" @click="navigate('wishlist')">
-              <span class="nav-icon" style="background:var(--yellow)"><PhHeart :size="13" weight="fill" /></span>
+              <span class="nav-icon" style="background:var(--yellow)"><PhHeart :size="17" weight="fill" /></span>
               Desejos
             </button>
             <button class="drawer-item" :class="{ active: view === 'search' }" @click="navigate('search')">
-              <span class="nav-icon" style="background:var(--green)"><PhMagnifyingGlass :size="13" weight="fill" /></span>
+              <span class="nav-icon" style="background:var(--green)"><PhMagnifyingGlass :size="17" weight="fill" /></span>
               Buscar
             </button>
           </nav>
