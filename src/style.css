@@ -1095,7 +1095,7 @@ input:focus, textarea:focus {
     padding: 0 1.25rem;
     height: 64px;
   }
-  .tb-logo { font-size: 2.2rem; margin-right: 0; }
+  .tb-logo { font-size: 2.2rem; margin-right: 0; position: relative; top: 2px; }
   .tb-nav { display: none; }
   .tb-username { display: none; }
   .tb-user-menu { display: none; }
