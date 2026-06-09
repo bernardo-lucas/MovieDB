@@ -135,10 +135,28 @@
           </nav>
 
           <div class="drawer-footer">
+            <div class="drawer-section-label">Conta</div>
+            <button class="drawer-item" disabled>
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="5" r="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M2 12c0-2.761 2.239-5 5-5s5 2.239 5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              Meu perfil
+              <span class="drawer-soon">em breve</span>
+            </button>
             <button class="drawer-item" @click="openFamilyFromDrawer">
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1L8.5 5.5H13L9.5 8.5L11 13L7 10L3 13L4.5 8.5L1 5.5H5.5L7 1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
               Família
             </button>
+            <div class="drawer-section-label">Preferências</div>
+            <button class="drawer-item" disabled>
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="2" stroke="currentColor" stroke-width="1.5"/><path d="M7 1v1.5M7 11.5V13M13 7h-1.5M2.5 7H1M11.243 2.757l-1.06 1.06M3.817 10.182l-1.06 1.061M11.243 11.243l-1.06-1.06M3.817 3.817l-1.06-1.06" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              Aparência
+              <span class="drawer-soon">em breve</span>
+            </button>
+            <button class="drawer-item" disabled>
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2a5 5 0 100 10A5 5 0 007 2z" stroke="currentColor" stroke-width="1.5"/><path d="M7 2c-1.5 0-2.5 2.239-2.5 5s1 5 2.5 5M7 2c1.5 0 2.5 2.239 2.5 5S8.5 12 7 12M2 7h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              Idioma
+              <span class="drawer-soon">em breve</span>
+            </button>
+            <div class="drawer-divider"></div>
             <button class="drawer-item drawer-logout" @click="auth.logout()">
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5 2H2.5A1.5 1.5 0 001 3.5v7A1.5 1.5 0 002.5 12H5M9 10l3-3-3-3M12 7H5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
               Sair da conta

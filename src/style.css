@@ -1059,6 +1059,32 @@ input:focus, textarea:focus {
   border-top: 1.5px solid var(--beige-border);
   padding: 0.5rem 0;
 }
+.drawer-section-label {
+  display: block;
+  font-size: 0.58rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted2);
+  padding: 0.55rem 1.25rem 0.15rem;
+}
+.drawer-soon {
+  margin-left: auto;
+  font-size: 0.57rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted2);
+  background: var(--beige);
+  border: 1px solid var(--beige-border);
+  padding: 0.1rem 0.3rem;
+  border-radius: 3px;
+}
+.drawer-divider {
+  height: 1px;
+  background: var(--beige-border);
+  margin: 0.4rem 0;
+}
 .drawer-logout { color: var(--red) !important; }
 .drawer-logout:hover { background: rgba(224,26,43,0.06) !important; }
 
@@ -1072,10 +1098,7 @@ input:focus, textarea:focus {
   .tb-logo { font-size: 1.3rem; margin-right: 0; }
   .tb-nav { display: none; }
   .tb-username { display: none; }
-  .tb-user-btn {
-    padding: 0 0.5rem 5px;
-    border-left: none;
-  }
+  .tb-user-menu { display: none; }
   .tb-hamburger { display: flex; }
 
   /* Content */
