@@ -1088,9 +1088,9 @@ input:focus, textarea:focus {
 .drawer-item.active {
   color: var(--black);
   background: transparent;
-  border-left: 5px solid var(--nav-color, var(--black));
-  padding-left: calc(1.5rem - 5px);
-  margin-left: -2px;
+  border-left: 7px solid var(--nav-color, var(--black));
+  padding-left: calc(1.5rem - 7px);
+  margin-left: -6px;
 }
 
 .drawer-footer {
