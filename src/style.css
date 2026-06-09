@@ -1010,7 +1010,7 @@ input:focus, textarea:focus {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  padding: 0.5rem 0 1rem;
+  padding: 0;
   overflow-y: auto;
 }
 .drawer-item {
@@ -1078,6 +1078,39 @@ input:focus, textarea:focus {
 }
 .drawer-logout { color: var(--red) !important; }
 .drawer-logout:hover { background: rgba(224,26,43,0.06) !important; }
+
+.drawer-accordion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.85rem 1.75rem;
+  background: transparent;
+  border: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted2);
+  cursor: pointer;
+  transition: color 0.15s;
+}
+.drawer-accordion:hover { color: var(--muted); opacity: 1; transform: none; }
+
+.drawer-chevron {
+  color: var(--muted2);
+  transition: transform 0.2s;
+  flex-shrink: 0;
+}
+.drawer-chevron.open { transform: rotate(180deg); }
+
+.drawer-accordion-body { padding: 0; }
+
+.drawer-sub-item {
+  font-size: 0.95rem !important;
+  padding: 0.7rem 1.75rem 0.7rem 2rem !important;
+}
 
 /* ── Responsive ── */
 @media (max-width: 768px) {
