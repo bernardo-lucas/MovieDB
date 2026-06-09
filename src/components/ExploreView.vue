@@ -11,7 +11,7 @@
       >
         <template #title>
           <div class="ex-main-title">
-            <span class="title-icon" style="background:var(--red)"><PhGlobe :size="17" weight="bold" /></span>
+            <span class="title-icon" style="background:var(--red)"><PhGlobe :size="17" weight="fill" /></span>
             <h2>Explorar</h2>
           </div>
         </template>

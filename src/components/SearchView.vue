@@ -2,7 +2,7 @@
   <div class="sv-wrap">
     <!-- Header da view -->
     <div class="section-head">
-      <span class="title-icon" style="background:var(--green)"><PhMagnifyingGlass :size="17" weight="bold" /></span>
+      <span class="title-icon" style="background:var(--green)"><PhMagnifyingGlass :size="17" weight="fill" /></span>
       <h2>Buscar</h2>
       <span class="pill" v-if="results.length">{{ results.length }} resultados</span>
     </div>

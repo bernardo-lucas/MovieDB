@@ -1,7 +1,7 @@
 <template>
   <div class="wl-wrap">
     <div class="section-head">
-      <span class="title-icon" style="background:var(--yellow)"><PhHeart :size="17" weight="bold" /></span>
+      <span class="title-icon" style="background:var(--yellow)"><PhHeart :size="17" weight="fill" /></span>
       <h2>Desejos</h2>
       <span class="pill">{{ store.watchlist.length }} filmes</span>
     </div>
