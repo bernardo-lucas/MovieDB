@@ -991,7 +991,7 @@ input:focus, textarea:focus {
 }
 .drawer {
   position: fixed;
-  top: 64px;
+  top: 66px;
   left: 0;
   right: 0;
   bottom: 0;
@@ -1010,7 +1010,7 @@ input:focus, textarea:focus {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 1rem 0;
+  padding: 1.5rem 0;
   overflow-y: auto;
 }
 .drawer-item {
