@@ -54,6 +54,11 @@
   font-size: 0.95rem;
 }
 .mg-empty svg { opacity: 0.3; }
+
+@media (max-width: 768px) {
+  .mg-empty { padding-bottom: 20%; font-size: 0.85rem; }
+  .mg-empty svg { width: 48px; height: 48px; }
+}
 </style>
 
 <script setup>
