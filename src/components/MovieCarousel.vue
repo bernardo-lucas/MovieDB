@@ -327,4 +327,25 @@ function scoreClass(s) {
 .mc-btn-active:hover:not(:disabled) { background: rgba(255,255,255,0.08); }
 .mc-btn-remove { background: transparent; color: #fff; border-color: rgba(255,255,255,0.5); }
 .mc-btn-remove:hover { background: var(--red); border-color: var(--red); }
+
+@media (max-width: 768px) {
+  .mc-controls { display: none; }
+
+  .mc-track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    gap: 10px;
+    padding-bottom: 6px;
+    /* esconde scrollbar mas mantém funcional */
+    scrollbar-width: none;
+  }
+  .mc-track::-webkit-scrollbar { display: none; }
+
+  .mc-card {
+    flex: 0 0 38vw;
+    scroll-snap-align: start;
+  }
+}
 </style>
