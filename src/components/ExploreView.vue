@@ -234,6 +234,9 @@ async function toggleWatched(m) {
 }
 .ex-main-title h2 {
   font-size: 3rem;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   color: var(--black);
   line-height: 1;
 }
