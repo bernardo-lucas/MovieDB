@@ -96,7 +96,7 @@ async function onSaved(movie) {
 .wl-empty svg { opacity: 0.3; }
 
 @media (max-width: 768px) {
-  .wl-empty { padding-bottom: 50%; font-size: 0.85rem; }
+  .wl-empty { padding-bottom: 40%; font-size: 0.85rem; }
   .wl-empty svg { width: 48px; height: 48px; }
 }
 </style>

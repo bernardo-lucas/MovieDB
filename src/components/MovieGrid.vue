@@ -56,7 +56,7 @@
 .mg-empty svg { opacity: 0.3; }
 
 @media (max-width: 768px) {
-  .mg-empty { padding-bottom: 50%; font-size: 0.85rem; }
+  .mg-empty { padding-bottom: 40%; font-size: 0.85rem; }
   .mg-empty svg { width: 48px; height: 48px; }
 }
 </style>
