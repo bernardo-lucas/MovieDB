@@ -41,14 +41,24 @@ export const useMoviesStore = defineStore('movies', () => {
     let query = supabase
       .from('watchlist')
       .select('*, movies(*)')
-      .order('created_at', { ascending: false })
+      .order('position', { ascending: true, nullsFirst: false })
 
     if (familyMemberIds.value.length > 0) {
       query = query.in('added_by', familyMemberIds.value)
     }
 
     const { data } = await query
-    watchlist.value = (data || []).map(w => ({ ...w.movies, watchlist_id: w.id }))
+    watchlist.value = (data || []).map(w => ({ ...w.movies, watchlist_id: w.id, position: w.position }))
+  }
+
+  async function reorderWatchlist(newOrder) {
+    // newOrder: array of watchlist_id in the new desired order
+    watchlist.value = newOrder
+
+    const updates = newOrder.map((movie, i) =>
+      supabase.from('watchlist').update({ position: i + 1 }).eq('id', movie.watchlist_id)
+    )
+    await Promise.all(updates)
   }
 
   async function ensureMovie(movie) {
@@ -94,6 +104,20 @@ export const useMoviesStore = defineStore('movies', () => {
       if (error) throw error
     }
 
+    await fetchWatchlist()
+  }
+
+  // TODO (IMPORTANTE): poster_url está na tabela `movies`, que é global entre todas as famílias.
+  // Trocar o poster de um filme afeta TODAS as famílias que têm esse filme.
+  // A solução correta é criar uma tabela `family_movie_preferences` (ou coluna em `watchlist`)
+  // para armazenar customizações por família, como poster_url, e usar isso na exibição.
+  async function updatePoster(movieId, posterUrl) {
+    const { error } = await supabase
+      .from('movies')
+      .update({ poster_url: posterUrl })
+      .eq('id', movieId)
+    if (error) throw error
+    await fetchWatched()
     await fetchWatchlist()
   }
 
@@ -160,8 +184,8 @@ export const useMoviesStore = defineStore('movies', () => {
   return {
     watched, watchlist, loading,
     setFamilyMembers,
-    fetchWatched, fetchWatchlist,
-    addToWatchlist, removeFromWatchlist,
+    fetchWatched, fetchWatchlist, reorderWatchlist,
+    addToWatchlist, removeFromWatchlist, updatePoster,
     saveReview, deleteReview, removeWatched, markMovieAsWatched, ensureMovie,
   }
 })

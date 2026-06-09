@@ -8,6 +8,7 @@
         :movies="recentMovies"
         @toggle-list="toggleList"
         @toggle-watched="toggleWatched"
+        @open-info="openCarouselMovie"
       >
         <template #title>
           <div class="ex-main-title">
@@ -28,7 +29,7 @@
         <div v-if="loadingReviews" class="ex-loading">Carregando…</div>
         <div v-else-if="recentReviews.length === 0" class="ex-empty">Nenhuma avaliação ainda.</div>
         <div v-else class="ex-reviews">
-          <div v-for="r in recentReviews" :key="r.id" class="ex-review-card">
+          <div v-for="r in recentReviews" :key="r.id" class="ex-review-card" style="cursor:pointer" @click="openReviewMovie(r)">
             <img
               v-if="r.movies?.poster_url"
               :src="r.movies.poster_url"
@@ -58,7 +59,7 @@
         <div v-if="loadingUpcoming" class="ex-loading">Carregando…</div>
         <div v-else-if="upcomingMovies.length === 0" class="ex-empty">Nenhum lançamento encontrado.</div>
         <div v-else class="ex-upcoming">
-          <div v-for="m in upcomingMovies" :key="m.id" class="ex-upcoming-row">
+          <div v-for="m in upcomingMovies" :key="m.id" class="ex-upcoming-row" style="cursor:pointer" @click="openUpcomingMovie(m)">
             <div class="ex-upcoming-date">
               <span class="ex-up-day">{{ releaseDay(m.release_date) }}</span>
               <span class="ex-up-month">{{ releaseMonth(m.release_date) }}</span>
@@ -77,7 +78,7 @@
             <button
               class="ex-up-add"
               :class="{ added: isListed(m.id) }"
-              @click="toggleList(m)"
+              @click.stop="toggleList(m)"
               :title="isListed(m.id) ? 'Remover da lista' : 'Adicionar à lista'"
             >
               <svg v-if="isListed(m.id)" class="icon-check" width="13" height="13" viewBox="0 0 13 13" fill="none">
@@ -207,6 +208,19 @@ async function toggleList(m) {
   } catch (e) {}
 }
 
+function openCarouselMovie(m) {
+  modalMovie.value = buildPayload(m)
+}
+
+function openReviewMovie(r) {
+  if (!r.movies) return
+  modalMovie.value = { ...r.movies, reviews: [] }
+}
+
+function openUpcomingMovie(m) {
+  modalMovie.value = buildPayload(m)
+}
+
 async function toggleWatched(m) {
   try {
     if (store.watched.some(w => w.tmdb_id === m.id)) {
@@ -225,7 +239,12 @@ async function toggleWatched(m) {
 </script>
 
 <style scoped>
-.explore-wrap { padding-bottom: 2.5rem; }
+.explore-wrap {
+  padding-bottom: 2.5rem;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
 
 .ex-main-title {
   display: flex;

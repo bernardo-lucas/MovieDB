@@ -44,24 +44,20 @@
     <!-- Tabela -->
     <div v-else class="mg-table">
       <div class="mg-table-row mg-table-header">
-        <span class="mg-col-num">#</span>
         <span class="mg-col-title">Título</span>
-        <span class="mg-col-year">Ano</span>
         <span class="mg-col-rating">Avaliação</span>
+        <span class="mg-col-who">Assistido por</span>
       </div>
       <div
-        v-for="(movie, i) in store.watched"
+        v-for="movie in store.watched"
         :key="movie.id"
         class="mg-table-row"
-        @click="emit('open-modal', movie)"
+        :class="{ selected: selectedId === movie.id }"
+        @click="handleTableClick(movie)"
       >
-        <span class="mg-col-num">{{ String(i + 1).padStart(2, '0') }}</span>
         <div class="mg-col-title">
-          <img v-if="movie.poster_url" :src="movie.poster_url" class="mg-row-thumb" />
-          <div v-else class="mg-row-no-thumb">🎬</div>
           <span class="mg-row-name">{{ movie.title }}</span>
         </div>
-        <span class="mg-col-year">{{ movie.year || '—' }}</span>
         <span class="mg-col-rating">
           <template v-if="myRating(movie)">
             <PhStar v-for="n in 5" :key="n" :size="12" weight="fill"
@@ -69,6 +65,12 @@
           </template>
           <span v-else class="mg-no-rating">—</span>
         </span>
+        <div class="mg-col-who">
+          <span v-if="movie.reviews?.length" class="mg-who-names">
+            {{ movie.reviews.map(r => userFirstName(r.user_id)).join(', ') }}
+          </span>
+          <span v-else class="mg-no-rating">—</span>
+        </div>
       </div>
     </div>
   </div>
@@ -86,12 +88,33 @@ const emit = defineEmits(['open-modal'])
 const store = useMoviesStore()
 const auth = useAuthStore()
 const viewMode = ref('grid')
+const selectedId = ref(null)
+const isMobile = () => window.innerWidth <= 768
+
+function handleTableClick(movie) {
+  if (isMobile()) {
+    if (selectedId.value === movie.id) {
+      emit('open-modal', movie)
+      selectedId.value = null
+    } else {
+      selectedId.value = movie.id
+    }
+  } else {
+    emit('open-modal', movie)
+  }
+}
 
 onMounted(() => store.fetchWatched())
 
 function myRating(movie) {
   const review = movie.reviews?.find(r => r.user_id === auth.user?.id)
   return review?.rating || 0
+}
+
+function userFirstName(userId) {
+  const u = props.allUsers?.find(u => u.id === userId)
+  if (!u) return '?'
+  return u.first_name || u.email?.split('@')[0] || '?'
 }
 </script>
 
@@ -119,25 +142,27 @@ function myRating(movie) {
 
 /* ── Tabela ── */
 .mg-table {
-  padding: 0 1.75rem 1.75rem;
+  padding: 0;
   display: flex;
   flex-direction: column;
 }
 .mg-table-row {
   display: grid;
-  grid-template-columns: 40px 1fr 60px 90px;
+  grid-template-columns: 28% 1fr 1fr;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.6rem 0.75rem;
+  gap: 1.25rem;
+  padding: 0.85rem 1.75rem;
   border-bottom: 1px solid var(--beige-border);
-  border-radius: 8px;
+  border-radius: 0;
   cursor: pointer;
   transition: background 0.15s;
 }
 .mg-table-row:hover { background: var(--beige); }
+.mg-table-row.selected { background: var(--beige); border-left: 3px solid var(--blue); }
 .mg-table-header {
   cursor: default;
-  padding-bottom: 0.4rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
   border-bottom: 2px solid var(--beige-border);
   font-size: 0.65rem;
   font-weight: 700;
@@ -148,61 +173,46 @@ function myRating(movie) {
 }
 .mg-table-header:hover { background: transparent; }
 
-.mg-col-num {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 1.1rem;
-  color: var(--beige-border);
-  text-align: right;
-}
 .mg-col-title {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
   min-width: 0;
-}
-.mg-row-thumb {
-  width: 28px;
-  height: 42px;
-  object-fit: cover;
-  border-radius: 4px;
-  flex-shrink: 0;
-  border: 1px solid var(--beige-border);
-}
-.mg-row-no-thumb {
-  width: 28px;
-  height: 42px;
-  background: var(--beige);
-  border-radius: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.9rem;
-  flex-shrink: 0;
 }
 .mg-row-name {
   font-family: 'Bebas Neue', sans-serif;
-  font-size: 1rem;
+  font-size: 1.1rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   color: var(--black);
 }
-.mg-col-year {
-  font-size: 0.75rem;
-  color: var(--muted);
-  font-weight: 600;
-}
 .mg-col-rating {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 3px;
 }
-.mg-no-rating { color: var(--muted2); font-size: 0.8rem; }
+.mg-no-rating { color: var(--muted2); font-size: 0.85rem; }
+
+.mg-col-who {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.mg-who-names {
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 @media (max-width: 768px) {
   .mg-empty { padding-bottom: 40%; font-size: 0.85rem; }
   .mg-empty svg { width: 48px; height: 48px; }
-  .mg-table { padding: 0 1rem 1rem; }
-  .mg-table-row { grid-template-columns: 32px 1fr 48px 80px; gap: 0.5rem; padding: 0.5rem 0.5rem; }
+  .mg-table { padding: 0; }
+  .mg-table-row { grid-template-columns: 30% 1fr 1fr; gap: 0.75rem; padding: 0.75rem 1rem; }
+  .mg-who-names { font-size: 0.78rem; }
 }
 </style>

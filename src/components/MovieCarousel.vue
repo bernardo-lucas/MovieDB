@@ -62,6 +62,10 @@
           <!-- Ações no hover -->
           <div class="mc-actions">
             <button
+              class="mc-btn mc-btn-info"
+              @click.stop="emit('open-info', m)"
+            >Mais informações</button>
+            <button
               class="mc-btn"
               :class="{ 'mc-btn-active': statusMap[m.id ?? m.tmdb_id] === 'listed' }"
               :disabled="statusMap[m.id ?? m.tmdb_id] === 'watched'"
@@ -90,7 +94,7 @@ const props = defineProps({
   labelColor: { type: String, default: '' },
 })
 
-const emit = defineEmits(['toggle-list', 'toggle-watched'])
+const emit = defineEmits(['toggle-list', 'toggle-watched', 'open-info'])
 
 const store = useMoviesStore()
 const page  = ref(0)
@@ -333,6 +337,8 @@ function scoreClass(s) {
 .mc-btn-active:hover:not(:disabled) { background: rgba(255,255,255,0.08); }
 .mc-btn-remove { background: transparent; color: #fff; border-color: rgba(255,255,255,0.5); }
 .mc-btn-remove:hover { background: var(--red); border-color: var(--red); }
+.mc-btn-info { font-size: 0.6rem; opacity: 0.75; }
+.mc-btn-info:hover { opacity: 1; }
 
 @media (max-width: 768px) {
   .mc-controls { display: none; }

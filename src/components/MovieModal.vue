@@ -7,34 +7,85 @@
         <div v-if="loading" class="state-msg">Carregando detalhes…</div>
 
         <template v-else-if="details">
+          <div v-if="currentPoster" class="mm-poster-bg" :style="`background-image: url('${currentPoster}')`"></div>
           <div class="mm-top">
-            <img
-              v-if="details.poster_path"
-              :src="`https://image.tmdb.org/t/p/w342${details.poster_path}`"
-              :alt="details.title"
-              class="mm-poster"
-            />
-            <div v-else class="mm-no-poster">🎬</div>
+            <div class="mm-poster-wrap" @click="isMobile && (posterFullscreen = true)">
+              <img
+                v-if="currentPoster"
+                :src="currentPoster"
+                :alt="details.title"
+                class="mm-poster"
+              />
+              <div v-else class="mm-no-poster">🎬</div>
+              <button class="mm-poster-edit-btn" @click.stop="openPosterPicker" title="Trocar poster">
+                <PhPencilSimple :size="13" weight="bold" />
+              </button>
+            </div>
+
+            <!-- Fullscreen poster (mobile) -->
+            <Teleport to="body">
+              <div v-if="posterFullscreen" class="mm-poster-fullscreen">
+                <button class="mm-fs-close" @click="posterFullscreen = false">
+                  <PhX :size="18" weight="bold" />
+                </button>
+                <img v-if="currentPoster" :src="currentPoster" :alt="details.title" />
+                <div v-else class="mm-fs-no-poster">🎬</div>
+                <button class="mm-fs-edit" @click="posterFullscreen = false; openPosterPicker()">
+                  <PhPencilSimple :size="15" weight="bold" />
+                  Trocar poster
+                </button>
+              </div>
+            </Teleport>
+
+            <!-- Poster picker -->
+            <Teleport to="body">
+              <div v-if="posterPickerOpen" class="mm-poster-picker-backdrop" @click.self="posterPickerOpen = false">
+                <div class="mm-poster-picker">
+                  <div class="mm-poster-picker-header">
+                    <div>
+                      <p class="mm-picker-title">Trocar poster</p>
+                      <p class="mm-picker-sub">{{ details.title }}</p>
+                    </div>
+                    <button class="mm-picker-close" @click="posterPickerOpen = false">✕</button>
+                  </div>
+                  <div v-if="loadingPosters" class="mm-poster-picker-loading">Carregando…</div>
+                  <div v-else class="mm-poster-grid">
+                    <div
+                      v-for="p in availablePosters"
+                      :key="p.file_path"
+                      class="mm-poster-option"
+                      :class="{ selected: currentPoster === `https://image.tmdb.org/t/p/w500${p.file_path}` }"
+                      @click="selectPoster(p.file_path)"
+                    >
+                      <img :src="`https://image.tmdb.org/t/p/w185${p.file_path}`" />
+                      <div v-if="currentPoster === `https://image.tmdb.org/t/p/w500${p.file_path}`" class="mm-poster-check">
+                        <PhCheck :size="14" weight="bold" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Teleport>
 
             <div class="mm-meta">
               <h2 class="mm-title">{{ details.title }}</h2>
+              <p class="mm-subtitle">
+                <span v-if="details.release_date">{{ details.release_date.slice(0, 4) }}</span>
+                <span v-if="details.release_date && director" class="mm-subtitle-sep">·</span>
+                <span v-if="director">{{ director }}</span>
+              </p>
               <div class="mm-tags">
-                <span class="mm-tag" v-if="details.release_date">
-                  {{ details.release_date.slice(0, 4) }}
-                </span>
                 <span
                   v-for="g in (details.genres || []).slice(0, 3)"
                   :key="g.id"
                   class="mm-tag"
                 >{{ g.name }}</span>
               </div>
-              <p v-if="director" class="mm-director">
-                Diretor: <strong>{{ director }}</strong>
-              </p>
               <p class="mm-overview">{{ details.overview }}</p>
             </div>
           </div>
 
+          <div class="mm-body">
           <div style="display:flex;gap:0;margin:0 1.75rem 1.25rem;">
             <div v-for="c in ['var(--blue)','var(--yellow)','var(--orange)','var(--green)','var(--purple)']" :key="c"
               :style="`flex:1;height:3px;background:${c}`" />
@@ -99,6 +150,7 @@
               <p v-else class="mm-no-review">Ainda não avaliou.</p>
             </div>
           </div>
+          </div><!-- mm-body -->
         </template>
       </div>
     </div>
@@ -107,10 +159,10 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { getMovieDetails } from '../lib/tmdb'
+import { getMovieDetails, getMoviePosters } from '../lib/tmdb'
 import { useAuthStore } from '../stores/auth'
 import { useMoviesStore } from '../stores/movies'
-import { PhStar } from '@phosphor-icons/vue'
+import { PhStar, PhPencilSimple, PhCheck, PhX } from '@phosphor-icons/vue'
 
 const props = defineProps({
   movie: Object,
@@ -128,6 +180,30 @@ const hoverRating = ref(0)
 const myComment = ref('')
 const saving = ref(false)
 const saveError = ref('')
+
+const currentPoster = ref(props.movie?.poster_url || null)
+const posterFullscreen = ref(false)
+const isMobile = window.innerWidth <= 768
+const posterPickerOpen = ref(false)
+const availablePosters = ref([])
+const loadingPosters = ref(false)
+
+async function openPosterPicker() {
+  posterPickerOpen.value = true
+  if (availablePosters.value.length) return
+  loadingPosters.value = true
+  availablePosters.value = await getMoviePosters(props.movie.tmdb_id)
+  loadingPosters.value = false
+}
+
+async function selectPoster(filePath) {
+  const url = `https://image.tmdb.org/t/p/w500${filePath}`
+  currentPoster.value = url
+  posterPickerOpen.value = false
+  if (props.movie.id) {
+    await moviesStore.updatePoster(props.movie.id, url)
+  }
+}
 
 const director = computed(() => {
   const crew = details.value?.credits?.crew || []

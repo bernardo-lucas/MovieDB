@@ -28,6 +28,12 @@ export async function getGenres() {
   return data.genres || []
 }
 
+export async function getMoviePosters(tmdbId) {
+  const res = await fetch(`${BASE}/movie/${tmdbId}/images?api_key=${API_KEY}`)
+  const data = await res.json()
+  return (data.posters || []).slice(0, 20)
+}
+
 export async function getUpcomingMovies() {
   const today = new Date()
   const future = new Date()
