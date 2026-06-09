@@ -95,12 +95,17 @@ const emit = defineEmits(['toggle-list', 'toggle-watched'])
 const store = useMoviesStore()
 const page  = ref(0)
 
+function isMobileWidth() {
+  return window.innerWidth <= 768
+}
 function getItemsPerPage() {
   return window.innerWidth >= 900 ? 8 : 4
 }
+const isMobile     = ref(isMobileWidth())
 const itemsPerPage = ref(getItemsPerPage())
 
 function onResize() {
+  isMobile.value = isMobileWidth()
   const next = getItemsPerPage()
   if (next !== itemsPerPage.value) {
     itemsPerPage.value = next
@@ -114,6 +119,7 @@ const maxPage    = computed(() => Math.max(0, Math.ceil(props.movies.length / it
 const totalPages = computed(() => maxPage.value + 1)
 
 const visibleMovies = computed(() => {
+  if (isMobile.value) return props.movies
   const start = page.value * itemsPerPage.value
   return props.movies.slice(start, start + itemsPerPage.value)
 })
