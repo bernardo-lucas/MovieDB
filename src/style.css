@@ -61,7 +61,6 @@ body {
 
 h1, h2, h3, .display {
   font-family: 'Bebas Neue', sans-serif;
-  font-weight: 400;
   letter-spacing: 0.03em;
   line-height: 1;
 }
@@ -179,6 +178,7 @@ input:focus, textarea:focus {
 
 .tb-logo {
   font-family: 'Bebas Neue', sans-serif;
+  font-weight: 700;
   font-size: 1.55rem;
   letter-spacing: 0.02em;
   color: var(--black);
