@@ -1,0 +1,263 @@
+<template>
+  <div class="sv-wrap">
+    <!-- Header da view -->
+    <div class="section-head">
+      <span class="title-sq" style="background:var(--green)"></span>
+      <h2>Buscar</h2>
+      <span class="pill" v-if="results.length">{{ results.length }} resultados</span>
+    </div>
+
+    <!-- Input -->
+    <div class="sv-input-wrap">
+      <input
+        ref="inputRef"
+        v-model="query"
+        type="text"
+        placeholder="Pesquisar por título de filme…"
+        @input="onInput"
+      />
+    </div>
+
+    <!-- Estados -->
+    <div v-if="actionError" class="error-banner" style="margin: 0 1.75rem 0.75rem;">{{ actionError }}</div>
+    <div v-if="searching" class="feedback-msg">Buscando…</div>
+    <div v-else-if="results.length === 0 && query.trim()" class="feedback-msg">
+      Nenhum resultado para "{{ query }}"
+    </div>
+    <div v-else-if="!query.trim()" class="sv-empty">
+      <svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="10.5" cy="10.5" r="7.5"/>
+        <path d="M16.5 16.5 L22 22"/>
+      </svg>
+      <p>Busque por um filme para começar</p>
+    </div>
+
+    <!-- Resultados -->
+    <div class="sv-results">
+      <div
+        v-for="r in results"
+        :key="r.id"
+        class="search-result-row"
+      >
+        <img
+          v-if="r.poster_path"
+          :src="`https://image.tmdb.org/t/p/w92${r.poster_path}`"
+          :alt="r.title"
+        />
+        <div v-else class="no-img">🎬</div>
+
+        <div class="r-info">
+          <div class="r-title">{{ r.title }}</div>
+          <div class="r-year">{{ r.release_date?.slice(0, 4) || '—' }}</div>
+        </div>
+
+        <div class="r-actions">
+          <button
+            class="sr-btn sr-btn-wish"
+            :class="{ 'sr-btn-done': statusMap[r.id] === 'watchlist', 'sr-btn-disabled': statusMap[r.id] === 'watched' }"
+            :disabled="statusMap[r.id] === 'watched'"
+            @click="toggleWatchlist(r)"
+          >
+            {{ statusMap[r.id] === 'watchlist' ? '✓ Desejos' : statusMap[r.id] === 'watched' ? '✓ Visto' : '+ Desejos' }}
+          </button>
+          <button
+            class="sr-btn sr-btn-watched"
+            :class="{ 'sr-btn-done': statusMap[r.id] === 'watched' }"
+            @click="toggleWatched(r)"
+          >
+            {{ statusMap[r.id] === 'watched' ? '✓ Assistido' : 'Já assisti' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <MovieModal
+    v-if="modalMovie"
+    :movie="modalMovie"
+    :all-users="allUsers"
+    @close="modalMovie = null"
+    @saved="modalMovie = null"
+  />
+</template>
+
+<script setup>
+import { ref, computed, onMounted } from 'vue'
+import { searchMovies } from '../lib/tmdb'
+import { useMoviesStore } from '../stores/movies'
+import MovieModal from './MovieModal.vue'
+
+const props = defineProps({ allUsers: Array })
+
+const store = useMoviesStore()
+const query = ref('')
+const results = ref([])
+const searching = ref(false)
+const inputRef = ref(null)
+const modalMovie = ref(null)
+const actionError = ref('')
+let timer = null
+
+onMounted(() => {
+  inputRef.value?.focus()
+})
+
+const statusMap = computed(() => {
+  const map = {}
+  for (const m of store.watchlist) map[m.tmdb_id] = 'watchlist'
+  for (const m of store.watched)   map[m.tmdb_id] = 'watched'
+  return map
+})
+
+function onInput() {
+  clearTimeout(timer)
+  if (!query.value.trim()) { results.value = []; return }
+  timer = setTimeout(async () => {
+    searching.value = true
+    results.value = await searchMovies(query.value)
+    searching.value = false
+  }, 400)
+}
+
+function buildMoviePayload(r) {
+  return {
+    tmdb_id: r.id,
+    title: r.title,
+    poster_url: r.poster_path ? `https://image.tmdb.org/t/p/w500${r.poster_path}` : null,
+    year: r.release_date ? parseInt(r.release_date.slice(0, 4)) : null,
+  }
+}
+
+async function toggleWatchlist(r) {
+  actionError.value = ''
+  try {
+    if (statusMap.value[r.id] === 'watchlist') {
+      const item = store.watchlist.find(m => m.tmdb_id === r.id)
+      if (item) await store.removeFromWatchlist(item.id)
+    } else {
+      await store.addToWatchlist(buildMoviePayload(r))
+    }
+  } catch (e) {
+    actionError.value = `Erro: ${e.message}`
+  }
+}
+
+async function toggleWatched(r) {
+  actionError.value = ''
+  try {
+    if (statusMap.value[r.id] === 'watched') {
+      await store.removeWatched(r.id)
+    } else {
+      const payload = buildMoviePayload(r)
+      const movieId = await store.markMovieAsWatched(payload)
+      modalMovie.value = { ...payload, id: movieId, reviews: [] }
+    }
+  } catch (e) {
+    actionError.value = `Erro: ${e.message}`
+  }
+}
+</script>
+
+<style scoped>
+.sv-wrap {
+  padding-bottom: 2rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.sv-hint {
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.sv-input-wrap {
+  padding: 0 1.75rem 1.25rem;
+}
+.sv-input-wrap input {
+  font-size: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+}
+
+.sv-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding-bottom: 10%;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.sv-empty svg {
+  opacity: 0.3;
+}
+
+.sv-results {
+  padding: 0;
+}
+
+.search-result-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem 1.75rem;
+  border-top: 1.5px solid var(--beige-border);
+  transition: background 0.15s;
+  cursor: default;
+}
+.search-result-row:hover { background: var(--beige); }
+.sv-results .search-result-row:first-child { border-top: none; }
+
+.search-result-row img,
+.search-result-row .no-img {
+  width: 40px;
+  height: 60px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.search-result-row .no-img {
+  background: var(--beige);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+}
+
+.search-result-row .r-info {
+  flex: 1;
+  min-width: 0;
+}
+.search-result-row .r-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.05rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.search-result-row .r-year {
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-weight: 600;
+  margin-top: 0.15rem;
+}
+
+.r-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+@media (max-width: 480px) {
+  .r-actions { flex-direction: column; gap: 0.3rem; }
+  .sr-btn { font-size: 0.7rem; padding: 0.25rem 0.6rem; }
+}
+</style>
