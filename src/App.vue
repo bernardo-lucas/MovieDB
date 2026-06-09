@@ -14,7 +14,7 @@
     <div class="app-shell">
 
       <header class="topbar">
-        <div class="tb-logo">MOVIE<span :style="`color:${accent}`">DB</span></div>
+        <div class="tb-logo"><em>MOVIE</em><span :style="`color:${accent}`">DB</span></div>
 
         <nav class="tb-nav">
           <button class="tb-item" :class="{ active: view === 'explore' }" style="--item-color: var(--red)" @click="view = 'explore'">

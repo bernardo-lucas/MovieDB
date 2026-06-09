@@ -185,6 +185,12 @@ input:focus, textarea:focus {
   margin-right: 2rem;
   flex-shrink: 0;
 }
+.tb-logo em {
+  font-style: normal;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
 .tb-logo span { color: var(--purple); }
 
 .tb-nav {
@@ -433,9 +439,6 @@ input:focus, textarea:focus {
 }
 .section-head h2 {
   font-size: 3rem;
-  font-family: 'DM Sans', sans-serif;
-  font-weight: 800;
-  letter-spacing: -0.02em;
   color: var(--black);
   line-height: 1;
 }
