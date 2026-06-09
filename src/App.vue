@@ -18,19 +18,19 @@
 
         <nav class="tb-nav">
           <button class="tb-item" :class="{ active: view === 'explore' }" style="--item-color: var(--red)" @click="view = 'explore'">
-            <span class="tb-sq" style="background:var(--red);"></span>
+            <span class="nav-icon" style="background:var(--red)"><PhGlobe :size="12" weight="bold" /></span>
             Explorar
           </button>
           <button class="tb-item" :class="{ active: view === 'watched' }" style="--item-color: var(--blue)" @click="view = 'watched'">
-            <span class="tb-sq" style="background:var(--blue);"></span>
+            <span class="nav-icon" style="background:var(--blue)"><PhEye :size="12" weight="bold" /></span>
             Assistidos
           </button>
           <button class="tb-item" :class="{ active: view === 'wishlist' }" style="--item-color: var(--yellow)" @click="view = 'wishlist'">
-            <span class="tb-sq" style="background:var(--yellow);"></span>
+            <span class="nav-icon" style="background:var(--yellow)"><PhHeart :size="12" weight="bold" /></span>
             Desejos
           </button>
           <button class="tb-item" :class="{ active: view === 'search' }" style="--item-color: var(--green)" @click="view = 'search'">
-            <span class="tb-sq" style="background:var(--green);"></span>
+            <span class="nav-icon" style="background:var(--green)"><PhMagnifyingGlass :size="12" weight="bold" /></span>
             Buscar
           </button>
         </nav>
@@ -117,19 +117,19 @@
 
           <nav class="drawer-nav">
             <button class="drawer-item" :class="{ active: view === 'explore' }" @click="navigate('explore')">
-              <span class="tb-sq" style="background:var(--red)"></span>
+              <span class="nav-icon" style="background:var(--red)"><PhGlobe :size="13" weight="bold" /></span>
               Explorar
             </button>
             <button class="drawer-item" :class="{ active: view === 'watched' }" @click="navigate('watched')">
-              <span class="tb-sq" style="background:var(--blue)"></span>
+              <span class="nav-icon" style="background:var(--blue)"><PhEye :size="13" weight="bold" /></span>
               Assistidos
             </button>
             <button class="drawer-item" :class="{ active: view === 'wishlist' }" @click="navigate('wishlist')">
-              <span class="tb-sq" style="background:var(--yellow)"></span>
+              <span class="nav-icon" style="background:var(--yellow)"><PhHeart :size="13" weight="bold" /></span>
               Desejos
             </button>
             <button class="drawer-item" :class="{ active: view === 'search' }" @click="navigate('search')">
-              <span class="tb-sq" style="background:var(--green)"></span>
+              <span class="nav-icon" style="background:var(--green)"><PhMagnifyingGlass :size="13" weight="bold" /></span>
               Buscar
             </button>
           </nav>
@@ -218,6 +218,7 @@ import WatchlistView from './components/WatchlistView.vue'
 import ExploreView from './components/ExploreView.vue'
 import SearchView from './components/SearchView.vue'
 import FamilyModal from './components/FamilyModal.vue'
+import { PhGlobe, PhEye, PhHeart, PhMagnifyingGlass } from '@phosphor-icons/vue'
 
 const auth        = useAuthStore()
 const moviesStore = useMoviesStore()

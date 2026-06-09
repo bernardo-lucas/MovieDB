@@ -1,7 +1,7 @@
 <template>
   <div class="mg-wrap">
     <div class="section-head">
-      <span class="title-sq" style="background:var(--blue)"></span>
+      <span class="title-icon" style="background:var(--blue)"><PhEye :size="17" weight="bold" /></span>
       <h2>Assistidos</h2>
       <span class="pill">{{ store.watched.length }} filmes</span>
     </div>
@@ -60,6 +60,7 @@
 import { onMounted } from 'vue'
 import { useMoviesStore } from '../stores/movies'
 import MovieCard from './MovieCard.vue'
+import { PhEye } from '@phosphor-icons/vue'
 
 const props = defineProps({ allUsers: Array })
 const emit = defineEmits(['open-modal'])

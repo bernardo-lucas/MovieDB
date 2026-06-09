@@ -11,7 +11,7 @@
       >
         <template #title>
           <div class="ex-main-title">
-            <span class="title-sq" style="background:var(--red)"></span>
+            <span class="title-icon" style="background:var(--red)"><PhGlobe :size="17" weight="bold" /></span>
             <h2>Explorar</h2>
           </div>
         </template>
@@ -113,7 +113,7 @@ import { supabase } from '../lib/supabase'
 import { useMoviesStore } from '../stores/movies'
 import MovieCarousel from './MovieCarousel.vue'
 import MovieModal from './MovieModal.vue'
-import { PhStar } from '@phosphor-icons/vue'
+import { PhStar, PhGlobe } from '@phosphor-icons/vue'
 
 const props = defineProps({ allUsers: Array })
 const store = useMoviesStore()

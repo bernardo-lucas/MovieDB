@@ -446,6 +446,31 @@ input:focus, textarea:focus {
   flex-shrink: 0;
   transform: translateY(-0.18em);
 }
+
+/* Ícone colorido nos títulos de seção */
+.title-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  color: #fff;
+  transform: translateY(-0.1em);
+}
+
+/* Ícone colorido nos itens de nav */
+.nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  flex-shrink: 0;
+  color: #fff;
+}
 .section-head .pill {
   background: var(--black);
   color: #fff;

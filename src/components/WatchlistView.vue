@@ -1,7 +1,7 @@
 <template>
   <div class="wl-wrap">
     <div class="section-head">
-      <span class="title-sq" style="background:var(--yellow)"></span>
+      <span class="title-icon" style="background:var(--yellow)"><PhHeart :size="17" weight="bold" /></span>
       <h2>Desejos</h2>
       <span class="pill">{{ store.watchlist.length }} filmes</span>
     </div>
@@ -50,6 +50,7 @@
 import { ref, onMounted } from 'vue'
 import { useMoviesStore } from '../stores/movies'
 import MovieModal from './MovieModal.vue'
+import { PhHeart } from '@phosphor-icons/vue'
 
 const props = defineProps({ allUsers: Array })
 const store = useMoviesStore()

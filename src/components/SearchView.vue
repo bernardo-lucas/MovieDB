@@ -2,7 +2,7 @@
   <div class="sv-wrap">
     <!-- Header da view -->
     <div class="section-head">
-      <span class="title-sq" style="background:var(--green)"></span>
+      <span class="title-icon" style="background:var(--green)"><PhMagnifyingGlass :size="17" weight="bold" /></span>
       <h2>Buscar</h2>
       <span class="pill" v-if="results.length">{{ results.length }} resultados</span>
     </div>
@@ -86,6 +86,7 @@ import { ref, computed, onMounted } from 'vue'
 import { searchMovies } from '../lib/tmdb'
 import { useMoviesStore } from '../stores/movies'
 import MovieModal from './MovieModal.vue'
+import { PhMagnifyingGlass } from '@phosphor-icons/vue'
 
 const props = defineProps({ allUsers: Array })
 
