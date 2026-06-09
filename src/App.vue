@@ -94,7 +94,7 @@
             </div>
           </div>
 
-          <button class="tb-hamburger" @click="drawerOpen = true">
+          <button class="tb-hamburger" :class="{ open: drawerOpen }" @click="drawerOpen = !drawerOpen">
             <span></span><span></span><span></span>
           </button>
         </div>
