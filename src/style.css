@@ -982,14 +982,7 @@ input:focus, textarea:focus {
   height: 2px;
   background: var(--black);
   border-radius: 2px;
-  transition: transform 0.3s, opacity 0.2s, background 0.2s;
-  transform-origin: center;
 }
-
-/* Animação hamburger → X */
-.tb-hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-.tb-hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
-.tb-hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 .tb-hamburger:hover { opacity: 1; transform: none; }
 
 /* ── Drawer ── */
@@ -1011,54 +1004,6 @@ input:focus, textarea:focus {
 }
 .drawer.open { transform: translateY(0); }
 
-.drawer-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1.1rem 1.5rem;
-  border-bottom: 1.5px solid var(--beige-border);
-  gap: 0.75rem;
-  flex-shrink: 0;
-}
-.drawer-user {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  min-width: 0;
-}
-.drawer-name {
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--black);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.drawer-email {
-  font-size: 0.8rem;
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 180px;
-}
-.drawer-close {
-  background: var(--beige);
-  border: 1.5px solid var(--beige-border);
-  color: var(--black);
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.9rem;
-  font-weight: 700;
-  flex-shrink: 0;
-  cursor: pointer;
-  padding: 0;
-}
-.drawer-close:hover { background: var(--black); color: #fff; border-color: var(--black); opacity: 1; transform: none; }
 
 .drawer-nav {
   flex: 1;

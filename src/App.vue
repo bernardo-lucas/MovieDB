@@ -104,17 +104,6 @@
       <Teleport to="body">
         <div v-if="drawerOpen" class="drawer-backdrop" @click="drawerOpen = false"></div>
         <div class="drawer" :class="{ open: drawerOpen }">
-          <div class="drawer-head">
-            <div class="drawer-user">
-              <span class="tb-avatar">{{ userInitial }}</span>
-              <div>
-                <div class="drawer-name">{{ auth.profile?.first_name || auth.user?.email?.split('@')[0] }}</div>
-                <div class="drawer-email">{{ auth.user?.email }}</div>
-              </div>
-            </div>
-            <button class="drawer-close" @click="drawerOpen = false">✕</button>
-          </div>
-
           <nav class="drawer-nav">
             <button class="drawer-item" :class="{ active: view === 'explore' }" style="--nav-color: var(--red)" @click="navigate('explore')">
               <span class="nav-icon" style="background:var(--red)"><PhCompass :size="17" weight="fill" /></span>
