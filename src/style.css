@@ -478,6 +478,34 @@ input:focus, textarea:focus {
   height: 34px;
   border-radius: 8px;
 }
+/* ── View toggle ── */
+.view-toggle {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  background: var(--beige);
+  border: 1.5px solid var(--beige-border);
+  border-radius: 8px;
+  padding: 3px;
+}
+.view-toggle button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  padding: 0;
+}
+.view-toggle button:hover { background: var(--beige-border); color: var(--black); opacity: 1; transform: none; }
+.view-toggle button.active { background: var(--beige-card); color: var(--black); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
 .section-head .pill {
   background: var(--black);
   color: #fff;
