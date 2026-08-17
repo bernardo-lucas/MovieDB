@@ -2,7 +2,7 @@
   <div class="sv-wrap">
     <!-- Header da view -->
     <div class="section-head">
-      <span class="title-icon" style="background:var(--green)"><PhMagnifyingGlass :size="17" weight="fill" /></span>
+      <span class="title-icon ic-search" style="background:var(--green)"><PhMagnifyingGlass :size="17" weight="fill" /></span>
       <h2>Buscar</h2>
       <span class="pill" v-if="results.length">{{ results.length }} resultados</span>
     </div>
@@ -36,36 +36,39 @@
     <div class="sv-results">
       <div
         v-for="r in results"
-        :key="r.id"
+        :key="keyOf(r)"
         class="search-result-row"
       >
         <img
           v-if="r.poster_path"
           :src="`https://image.tmdb.org/t/p/w92${r.poster_path}`"
-          :alt="r.title"
+          :alt="r.title || r.name"
         />
         <div v-else class="no-img">🎬</div>
 
         <div class="r-info">
-          <div class="r-title">{{ r.title }}</div>
-          <div class="r-year">{{ r.release_date?.slice(0, 4) || '—' }}</div>
+          <div class="r-title">{{ r.title || r.name }}</div>
+          <div class="r-year">
+            {{ (r.release_date || r.first_air_date)?.slice(0, 4) || '—' }}
+            · {{ r.media_type === 'tv' ? 'Série' : 'Filme' }}
+          </div>
         </div>
 
         <div class="r-actions">
           <button
             class="sr-btn sr-btn-wish"
-            :class="{ 'sr-btn-done': statusMap[r.id] === 'watchlist', 'sr-btn-disabled': statusMap[r.id] === 'watched' }"
-            :disabled="statusMap[r.id] === 'watched'"
+            :class="{ 'sr-btn-done': statusMap[keyOf(r)] === 'watchlist', 'sr-btn-disabled': statusMap[keyOf(r)] === 'watched' }"
+            :disabled="statusMap[keyOf(r)] === 'watched'"
             @click="toggleWatchlist(r)"
           >
-            {{ statusMap[r.id] === 'watchlist' ? '✓ Desejos' : statusMap[r.id] === 'watched' ? '✓ Visto' : '+ Desejos' }}
+            {{ statusMap[keyOf(r)] === 'watchlist' ? '✓ Desejos' : statusMap[keyOf(r)] === 'watched' ? '✓ Visto' : '+ Desejos' }}
           </button>
           <button
             class="sr-btn sr-btn-watched"
-            :class="{ 'sr-btn-done': statusMap[r.id] === 'watched' }"
+            :class="{ 'sr-btn-done': statusMap[keyOf(r)] === 'watched' }"
             @click="toggleWatched(r)"
           >
-            {{ statusMap[r.id] === 'watched' ? '✓ Assistido' : 'Já assisti' }}
+            {{ statusMap[keyOf(r)] === 'watched' ? '✓ Assistido' : 'Mais informações' }}
           </button>
         </div>
       </div>
@@ -83,7 +86,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { searchMovies } from '../lib/tmdb'
+import { searchMulti, normalizeTmdbResult } from '../lib/tmdb'
 import { useMoviesStore } from '../stores/movies'
 import MovieModal from './MovieModal.vue'
 import { PhMagnifyingGlass } from '@phosphor-icons/vue'
@@ -103,10 +106,13 @@ onMounted(() => {
   inputRef.value?.focus()
 })
 
+// Chave composta tmdb_id+media_type (um filme e uma série podem ter o mesmo id)
+const keyOf = r => `${r.id ?? r.tmdb_id}:${r.media_type ?? 'movie'}`
+
 const statusMap = computed(() => {
   const map = {}
-  for (const m of store.watchlist) map[m.tmdb_id] = 'watchlist'
-  for (const m of store.watched)   map[m.tmdb_id] = 'watched'
+  for (const m of store.watchlist) map[`${m.tmdb_id}:${m.media_type}`] = 'watchlist'
+  for (const m of store.watched)   map[`${m.tmdb_id}:${m.media_type}`] = 'watched'
   return map
 })
 
@@ -115,28 +121,19 @@ function onInput() {
   if (!query.value.trim()) { results.value = []; return }
   timer = setTimeout(async () => {
     searching.value = true
-    results.value = await searchMovies(query.value)
+    results.value = await searchMulti(query.value)
     searching.value = false
   }, 400)
-}
-
-function buildMoviePayload(r) {
-  return {
-    tmdb_id: r.id,
-    title: r.title,
-    poster_url: r.poster_path ? `https://image.tmdb.org/t/p/w500${r.poster_path}` : null,
-    year: r.release_date ? parseInt(r.release_date.slice(0, 4)) : null,
-  }
 }
 
 async function toggleWatchlist(r) {
   actionError.value = ''
   try {
-    if (statusMap.value[r.id] === 'watchlist') {
-      const item = store.watchlist.find(m => m.tmdb_id === r.id)
+    if (statusMap.value[keyOf(r)] === 'watchlist') {
+      const item = store.watchlist.find(m => m.tmdb_id === r.id && m.media_type === r.media_type)
       if (item) await store.removeFromWatchlist(item.id)
     } else {
-      await store.addToWatchlist(buildMoviePayload(r))
+      await store.addToWatchlist(normalizeTmdbResult(r))
     }
   } catch (e) {
     actionError.value = `Erro: ${e.message}`
@@ -146,10 +143,10 @@ async function toggleWatchlist(r) {
 async function toggleWatched(r) {
   actionError.value = ''
   try {
-    if (statusMap.value[r.id] === 'watched') {
-      await store.removeWatched(r.id)
+    if (statusMap.value[keyOf(r)] === 'watched') {
+      await store.removeWatched(r.id, r.media_type)
     } else {
-      const payload = buildMoviePayload(r)
+      const payload = normalizeTmdbResult(r)
       const movieId = await store.markMovieAsWatched(payload)
       modalMovie.value = { ...payload, id: movieId, reviews: [] }
     }

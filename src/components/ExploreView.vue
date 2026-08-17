@@ -12,7 +12,7 @@
       >
         <template #title>
           <div class="ex-main-title">
-            <span class="title-icon" style="background:var(--red)"><PhCompass :size="17" weight="fill" /></span>
+            <span class="title-icon ic-compass" style="background:var(--red)"><PhCompass :size="17" weight="fill" /></span>
             <h2>Explorar</h2>
           </div>
         </template>
@@ -109,7 +109,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { getPopularMovies, getUpcomingMovies, getGenres } from '../lib/tmdb'
+import { getPopularMovies, getUpcomingMovies, getGenres, normalizeTmdbResult } from '../lib/tmdb'
 import { supabase } from '../lib/supabase'
 import { useMoviesStore } from '../stores/movies'
 import MovieCarousel from './MovieCarousel.vue'
@@ -188,12 +188,7 @@ function formatGenres(ids = []) {
 }
 
 function buildPayload(m) {
-  return {
-    tmdb_id: m.id,
-    title: m.title,
-    poster_url: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : null,
-    year: m.release_date ? parseInt(m.release_date.slice(0, 4)) : null,
-  }
+  return normalizeTmdbResult(m)
 }
 
 function isListed(tmdbId) {
@@ -202,7 +197,8 @@ function isListed(tmdbId) {
 
 async function toggleList(m) {
   try {
-    const item = store.watchlist.find(w => w.tmdb_id === m.id)
+    const mt = m.media_type ?? 'movie'
+    const item = store.watchlist.find(w => w.tmdb_id === m.id && w.media_type === mt)
     if (item) await store.removeFromWatchlist(item.id)
     else await store.addToWatchlist(buildPayload(m))
   } catch (e) {}
@@ -223,16 +219,13 @@ function openUpcomingMovie(m) {
 
 async function toggleWatched(m) {
   try {
-    if (store.watched.some(w => w.tmdb_id === m.id)) {
-      await store.removeWatched(m.id)
+    const mt = m.media_type ?? 'movie'
+    if (store.watched.some(w => w.tmdb_id === m.id && w.media_type === mt)) {
+      await store.removeWatched(m.id, mt)
     } else {
-      const dbId = await store.markMovieAsWatched(buildPayload(m))
-      modalMovie.value = {
-        id: dbId, tmdb_id: m.id, title: m.title,
-        poster_url: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : null,
-        year: m.release_date ? parseInt(m.release_date.slice(0, 4)) : null,
-        reviews: [],
-      }
+      const payload = buildPayload(m)
+      const dbId = await store.markMovieAsWatched(payload)
+      modalMovie.value = { ...payload, id: dbId, reviews: [] }
     }
   } catch (e) {}
 }
@@ -313,7 +306,7 @@ async function toggleWatched(m) {
   gap: 0.85rem;
   padding: 0.75rem;
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface-raised);
   border: 1.5px solid var(--beige-border);
   transition: border-color 0.15s;
 }
@@ -435,7 +428,7 @@ async function toggleWatched(m) {
   height: 26px;
   border-radius: 50%;
   border: 1.5px solid var(--beige-border);
-  background: #fff;
+  background: var(--surface-raised);
   color: var(--muted);
   display: flex;
   align-items: center;

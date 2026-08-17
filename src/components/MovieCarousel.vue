@@ -34,7 +34,7 @@
         v-for="m in visibleMovies"
         :key="m.id ?? m.tmdb_id"
         class="mc-card"
-        :class="{ seen: statusMap[m.id ?? m.tmdb_id] === 'watched', listed: statusMap[m.id ?? m.tmdb_id] === 'listed' }"
+        :class="{ seen: status(m) === 'watched', listed: status(m) === 'listed' }"
       >
         <div class="mc-poster">
           <!-- Imagem -->
@@ -62,20 +62,16 @@
           <!-- Ações no hover -->
           <div class="mc-actions">
             <button
-              class="mc-btn mc-btn-info"
-              @click.stop="emit('open-info', m)"
-            >Mais informações</button>
-            <button
               class="mc-btn"
-              :class="{ 'mc-btn-active': statusMap[m.id ?? m.tmdb_id] === 'listed' }"
-              :disabled="statusMap[m.id ?? m.tmdb_id] === 'watched'"
+              :class="{ 'mc-btn-active': status(m) === 'listed' }"
+              :disabled="status(m) === 'watched'"
               @click.stop="emit('toggle-list', m)"
-            >{{ statusMap[m.id ?? m.tmdb_id] === 'listed' ? '✓ Desejos' : '+ Desejos' }}</button>
+            >{{ status(m) === 'listed' ? '✓ Desejos' : '+ Desejos' }}</button>
             <button
               class="mc-btn"
-              :class="statusMap[m.id ?? m.tmdb_id] === 'watched' ? 'mc-btn-remove' : 'mc-btn-primary'"
+              :class="status(m) === 'watched' ? 'mc-btn-remove' : 'mc-btn-primary'"
               @click.stop="emit('toggle-watched', m)"
-            >{{ statusMap[m.id ?? m.tmdb_id] === 'watched' ? '✕ Remover' : 'Já assisti' }}</button>
+            >{{ status(m) === 'watched' ? '✕ Remover' : 'Mais informações' }}</button>
           </div>
         </div>
       </div>
@@ -130,10 +126,15 @@ const visibleMovies = computed(() => {
 
 const statusMap = computed(() => {
   const map = {}
-  for (const m of store.watchlist) map[m.tmdb_id] = 'listed'
-  for (const m of store.watched)   map[m.tmdb_id] = 'watched'
+  for (const m of store.watchlist) map[`${m.tmdb_id}:${m.media_type}`] = 'listed'
+  for (const m of store.watched)   map[`${m.tmdb_id}:${m.media_type}`] = 'watched'
   return map
 })
+
+// Status de um item do carrossel (resultado TMDB cru), por chave composta
+function status(m) {
+  return statusMap.value[`${m.id ?? m.tmdb_id}:${m.media_type ?? 'movie'}`]
+}
 
 function scoreClass(s) {
   if (!s) return ''
@@ -194,7 +195,7 @@ function scoreClass(s) {
   height: 28px;
   border-radius: 50%;
   border: 1.5px solid var(--beige-border);
-  background: #fff;
+  background: var(--surface-raised);
   color: var(--black);
   display: flex;
   align-items: center;
@@ -331,7 +332,7 @@ function scoreClass(s) {
 }
 .mc-btn:hover:not(:disabled) { background: rgba(255,255,255,0.25); opacity: 1; transform: none; }
 .mc-btn:disabled { opacity: 0.25; cursor: not-allowed; }
-.mc-btn-primary { background: #fff; color: var(--black); border-color: #fff; }
+.mc-btn-primary { background: #fff; color: #1A1A1A; border-color: #fff; }
 .mc-btn-primary:hover:not(:disabled) { background: #eee; }
 .mc-btn-active { background: rgba(255,255,255,0.15); color: #fff; }
 .mc-btn-active:hover:not(:disabled) { background: rgba(255,255,255,0.08); }

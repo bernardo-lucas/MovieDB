@@ -1,9 +1,17 @@
 <template>
   <div class="wl-wrap">
     <div class="section-head">
-      <span class="title-icon" style="background:var(--yellow)"><PhHeart :size="17" weight="fill" /></span>
+      <span class="title-icon ic-heart" style="background:var(--yellow)"><PhHeart :size="17" weight="fill" /></span>
       <h2>Desejos</h2>
-      <span class="pill">{{ store.watchlist.length }} filmes</span>
+      <span class="pill">{{ filtered.length }} {{ filtered.length === 1 ? 'título' : 'títulos' }}</span>
+      <div class="media-filter">
+        <button :class="{ active: mediaFilter === 'all' || mediaFilter === 'movie' }" @click="toggleType('movie')" title="Filmes">
+          <PhFilmSlate :size="16" weight="fill" />
+        </button>
+        <button :class="{ active: mediaFilter === 'all' || mediaFilter === 'tv' }" @click="toggleType('tv')" title="Séries">
+          <PhTelevision :size="16" weight="fill" />
+        </button>
+      </div>
       <div class="view-toggle">
         <button :class="{ active: viewMode === 'list' }" @click="viewMode = 'list'" title="Lista">
           <PhRows :size="16" weight="fill" />
@@ -14,21 +22,21 @@
       </div>
     </div>
 
-    <div v-if="store.watchlist.length === 0" class="wl-empty">
+    <div v-if="filtered.length === 0" class="wl-empty">
       <svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
       </svg>
-      <p>Sua lista de desejos está vazia</p>
+      <p>{{ store.watchlist.length ? 'Nada com esse filtro' : 'Sua lista de desejos está vazia' }}</p>
     </div>
 
     <!-- Lista normal (com thumb) -->
     <div v-else-if="viewMode === 'list'" class="wl-list">
-      <div v-for="(movie, i) in store.watchlist" :key="movie.id" class="wl-row" @click="viewMovie(movie)">
+      <div v-for="(movie, i) in filtered" :key="movie.id" class="wl-row" @click="viewMovie(movie)">
         <div class="wl-order-btns" @click.stop>
-          <button class="wl-arrow" :disabled="i === 0" @click="move(i, -1)">
+          <button class="wl-arrow" :disabled="i === 0 || mediaFilter !== 'all'" :title="mediaFilter !== 'all' ? 'Limpe o filtro para reordenar' : ''" @click="move(i, -1)">
             <PhCaretUp :size="13" weight="bold" />
           </button>
-          <button class="wl-arrow" :disabled="i === store.watchlist.length - 1" @click="move(i, 1)">
+          <button class="wl-arrow" :disabled="i === filtered.length - 1 || mediaFilter !== 'all'" :title="mediaFilter !== 'all' ? 'Limpe o filtro para reordenar' : ''" @click="move(i, 1)">
             <PhCaretDown :size="13" weight="bold" />
           </button>
         </div>
@@ -39,7 +47,7 @@
           <div class="wl-year">{{ movie.year || '—' }}</div>
         </div>
         <div class="wl-actions" @click.stop>
-          <button class="sr-btn sr-btn-watched" @click="markWatched(movie)">Já assisti</button>
+          <button class="sr-btn sr-btn-watched" @click="markWatched(movie)">Mais informações</button>
           <button class="sr-btn sr-btn-remove" @click="remove(movie)">Remover</button>
         </div>
       </div>
@@ -50,16 +58,19 @@
       <div class="wl-table-row wl-table-header">
         <span class="wl-col-order" style="justify-content:center">Ordem</span>
         <span class="wl-col-title">Título</span>
+        <span class="wl-col-year">Ano</span>
+        <span class="wl-col-director">Diretor</span>
+        <span class="wl-col-synopsis">Sinopse</span>
         <span class="wl-col-actions"></span>
       </div>
-      <div v-for="(movie, i) in store.watchlist" :key="movie.id" class="wl-table-row" :class="{ selected: selectedId === movie.id }" @click="handleTableClick(movie)">
+      <div v-for="(movie, i) in filtered" :key="movie.id" class="wl-table-row" :class="{ selected: selectedId === movie.id }" @click="handleTableClick(movie)">
         <div class="wl-col-order" @click.stop>
           <div class="wl-order-cell">
-            <button class="wl-arrow" :disabled="i === 0" @click="move(i, -1)">
+            <button class="wl-arrow" :disabled="i === 0 || mediaFilter !== 'all'" :title="mediaFilter !== 'all' ? 'Limpe o filtro para reordenar' : ''" @click="move(i, -1)">
               <PhCaretUp :size="11" weight="bold" />
             </button>
             <span class="wl-order-num">{{ String(i + 1).padStart(2, '0') }}</span>
-            <button class="wl-arrow" :disabled="i === store.watchlist.length - 1" @click="move(i, 1)">
+            <button class="wl-arrow" :disabled="i === filtered.length - 1 || mediaFilter !== 'all'" :title="mediaFilter !== 'all' ? 'Limpe o filtro para reordenar' : ''" @click="move(i, 1)">
               <PhCaretDown :size="11" weight="bold" />
             </button>
           </div>
@@ -67,8 +78,14 @@
         <div class="wl-col-title">
           <span class="wl-col-name">{{ movie.title }}</span>
         </div>
+        <span class="wl-col-year">{{ movie.year || '—' }}</span>
+        <span class="wl-col-director">{{ movie.director || '—' }}</span>
+        <div class="wl-col-synopsis">
+          <p v-if="movie.overview" class="wl-synopsis-text">{{ movie.overview }}</p>
+          <span v-else class="wl-muted">—</span>
+        </div>
         <div class="wl-col-actions" @click.stop>
-          <button class="wl-icon-btn wl-icon-watched" @click="markWatched(movie)" title="Já assisti">
+          <button class="wl-icon-btn wl-icon-watched" @click="markWatched(movie)" title="Mais informações">
             <PhEye :size="16" weight="fill" />
           </button>
           <button class="wl-icon-btn wl-icon-remove" @click="remove(movie)" title="Remover">
@@ -89,10 +106,10 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useMoviesStore } from '../stores/movies'
 import MovieModal from './MovieModal.vue'
-import { PhHeart, PhRows, PhList, PhCaretUp, PhCaretDown, PhEye, PhTrash } from '@phosphor-icons/vue'
+import { PhHeart, PhRows, PhList, PhCaretUp, PhCaretDown, PhEye, PhTrash, PhFilmSlate, PhTelevision } from '@phosphor-icons/vue'
 
 const props = defineProps({ allUsers: Array })
 const store = useMoviesStore()
@@ -100,6 +117,16 @@ const modalMovie = ref(null)
 const viewMode = ref('list')
 const selectedId = ref(null)
 const isMobile = () => window.innerWidth <= 768
+
+// ── Filtro de mídia (filmes / séries) ──
+const mediaFilter = ref('all') // 'all' | 'movie' | 'tv'
+function toggleType(t) {
+  mediaFilter.value = mediaFilter.value === t ? 'all' : t
+}
+const filtered = computed(() => {
+  if (mediaFilter.value === 'all') return store.watchlist
+  return store.watchlist.filter(m => (m.media_type || 'movie') === mediaFilter.value)
+})
 
 function handleTableClick(movie) {
   if (isMobile()) {
@@ -195,7 +222,7 @@ async function onSaved(movie) {
 }
 .wl-table-row {
   display: grid;
-  grid-template-columns: 90px 1fr 72px;
+  grid-template-columns: 90px minmax(0,1.2fr) 56px minmax(0,1fr) minmax(0,2fr) 72px;
   align-items: center;
   gap: 1rem;
   padding: 0.85rem 1.75rem;
@@ -247,6 +274,29 @@ async function onSaved(movie) {
   text-align: center;
 }
 
+.wl-col-year, .wl-col-director {
+  font-size: 0.85rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wl-table-header .wl-col-year,
+.wl-table-header .wl-col-director,
+.wl-table-header .wl-col-synopsis { color: var(--muted2); }
+
+.wl-col-synopsis { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.wl-synopsis-text {
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.wl-muted { color: var(--muted2); font-size: 0.85rem; }
+
 .wl-col-actions {
   display: flex;
   gap: 0.35rem;
@@ -275,5 +325,6 @@ async function onSaved(movie) {
   .wl-empty svg { width: 48px; height: 48px; }
   .wl-table { padding: 0; }
   .wl-table-row { grid-template-columns: 80px 1fr 64px; gap: 0.75rem; padding: 0.75rem 1rem; }
+  .wl-col-year, .wl-col-director, .wl-col-synopsis { display: none; }
 }
 </style>

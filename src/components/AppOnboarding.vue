@@ -246,7 +246,7 @@ async function finish() {
   align-items: center;
   gap: 0.9rem;
   padding: 1rem;
-  background: #fff;
+  background: var(--surface-raised);
   border: 1.5px solid var(--beige-border);
   border-radius: 12px;
   cursor: pointer;
@@ -355,7 +355,7 @@ async function finish() {
   font-size: 0.72rem;
   font-weight: 700;
   color: var(--muted);
-  background: #fff;
+  background: var(--surface-raised);
   border: 1.5px solid var(--beige-border);
   border-radius: 7px;
   padding: 0.3rem 0.7rem;

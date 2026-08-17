@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { supabase } from '../lib/supabase'
+import { getTitleMeta } from '../lib/tmdb'
 
 export const useMoviesStore = defineStore('movies', () => {
   const watched = ref([])
@@ -62,13 +63,24 @@ export const useMoviesStore = defineStore('movies', () => {
   }
 
   async function ensureMovie(movie) {
+    const mediaType = movie.media_type ?? 'movie'
     const { data: existing } = await supabase
       .from('movies')
       .select('id')
       .eq('tmdb_id', movie.tmdb_id)
+      .eq('media_type', mediaType)
       .maybeSingle()
 
     if (existing) return existing.id
+
+    // Diretor e sinopse não vêm da busca — captura via detalhes ao adicionar
+    let director = movie.director || null
+    let overview = movie.overview || null
+    if (!director || !overview) {
+      const meta = await getTitleMeta(movie.tmdb_id, mediaType)
+      director = director || meta.director
+      overview = overview || meta.overview
+    }
 
     const { data: inserted, error } = await supabase
       .from('movies')
@@ -78,13 +90,37 @@ export const useMoviesStore = defineStore('movies', () => {
         poster_url: movie.poster_url,
         genre: movie.genre || null,
         year: movie.year || null,
-        director: movie.director || null,
+        director,
+        overview,
+        media_type: mediaType,
+        is_anime: movie.is_anime ?? false,
       })
       .select('id')
       .single()
 
     if (error) throw error
     return inserted.id
+  }
+
+  // Backfill único: preenche diretor/sinopse dos filmes antigos que estão sem
+  async function backfillMeta() {
+    const { data } = await supabase
+      .from('movies')
+      .select('id, tmdb_id, media_type, director, overview')
+      .or('director.is.null,overview.is.null')
+    if (!data?.length) return
+    let changed = false
+    for (const m of data) {
+      const meta = await getTitleMeta(m.tmdb_id, m.media_type || 'movie')
+      const patch = {}
+      if (!m.director && meta.director) patch.director = meta.director
+      if (!m.overview && meta.overview) patch.overview = meta.overview
+      if (Object.keys(patch).length) {
+        await supabase.from('movies').update(patch).eq('id', m.id)
+        changed = true
+      }
+    }
+    if (changed) await Promise.all([fetchWatched(), fetchWatchlist()])
   }
 
   async function addToWatchlist(movie) {
@@ -112,13 +148,26 @@ export const useMoviesStore = defineStore('movies', () => {
   // A solução correta é criar uma tabela `family_movie_preferences` (ou coluna em `watchlist`)
   // para armazenar customizações por família, como poster_url, e usar isso na exibição.
   async function updatePoster(movieId, posterUrl) {
-    const { error } = await supabase
+    console.log('[updatePoster] movieId:', movieId, 'url:', posterUrl)
+    const { data, error, count } = await supabase
       .from('movies')
       .update({ poster_url: posterUrl })
       .eq('id', movieId)
+      .select()
+    console.log('[updatePoster] resultado:', { data, error, count })
     if (error) throw error
     await fetchWatched()
     await fetchWatchlist()
+  }
+
+  async function saveDirector(movieId, director) {
+    if (!movieId || !director) return
+    const { error } = await supabase
+      .from('movies')
+      .update({ director })
+      .eq('id', movieId)
+    if (error) throw error
+    await Promise.all([fetchWatched(), fetchWatchlist()])
   }
 
   async function removeFromWatchlist(movieId) {
@@ -168,9 +217,9 @@ export const useMoviesStore = defineStore('movies', () => {
     await fetchWatched()
   }
 
-  async function removeWatched(tmdbId) {
+  async function removeWatched(tmdbId, mediaType = 'movie') {
     const { data: { user } } = await supabase.auth.getUser()
-    const movie = watched.value.find(m => m.tmdb_id === tmdbId)
+    const movie = watched.value.find(m => m.tmdb_id === tmdbId && m.media_type === mediaType)
     if (!movie) return
     const { error } = await supabase
       .from('reviews')
@@ -185,7 +234,7 @@ export const useMoviesStore = defineStore('movies', () => {
     watched, watchlist, loading,
     setFamilyMembers,
     fetchWatched, fetchWatchlist, reorderWatchlist,
-    addToWatchlist, removeFromWatchlist, updatePoster,
+    addToWatchlist, removeFromWatchlist, updatePoster, saveDirector, backfillMeta,
     saveReview, deleteReview, removeWatched, markMovieAsWatched, ensureMovie,
   }
 })

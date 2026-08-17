@@ -75,6 +75,8 @@
                 <span v-if="director">{{ director }}</span>
               </p>
               <div class="mm-tags">
+                <span class="mm-tag">{{ mediaType === 'tv' ? 'Série' : 'Filme' }}</span>
+                <span v-if="movie?.is_anime" class="mm-tag">Anime</span>
                 <span
                   v-for="g in (details.genres || []).slice(0, 3)"
                   :key="g.id"
@@ -159,7 +161,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { getMovieDetails, getMoviePosters } from '../lib/tmdb'
+import { getMovieDetails, getMoviePosters, getTvDetails, getTvPosters } from '../lib/tmdb'
 import { useAuthStore } from '../stores/auth'
 import { useMoviesStore } from '../stores/movies'
 import { PhStar, PhPencilSimple, PhCheck, PhX } from '@phosphor-icons/vue'
@@ -181,6 +183,8 @@ const myComment = ref('')
 const saving = ref(false)
 const saveError = ref('')
 
+const mediaType = props.movie?.media_type === 'tv' ? 'tv' : 'movie'
+
 const currentPoster = ref(props.movie?.poster_url || null)
 const posterFullscreen = ref(false)
 const isMobile = window.innerWidth <= 768
@@ -192,7 +196,7 @@ async function openPosterPicker() {
   posterPickerOpen.value = true
   if (availablePosters.value.length) return
   loadingPosters.value = true
-  availablePosters.value = await getMoviePosters(props.movie.tmdb_id)
+  availablePosters.value = await (mediaType === 'tv' ? getTvPosters : getMoviePosters)(props.movie.tmdb_id)
   loadingPosters.value = false
 }
 
@@ -201,20 +205,31 @@ async function selectPoster(filePath) {
   currentPoster.value = url
   posterPickerOpen.value = false
   if (props.movie.id) {
-    await moviesStore.updatePoster(props.movie.id, url)
+    try {
+      await moviesStore.updatePoster(props.movie.id, url)
+    } catch (e) {
+      console.error('[updatePoster] erro ao salvar:', e)
+      alert('Erro ao salvar o poster: ' + (e?.message || JSON.stringify(e)))
+    }
+  } else {
+    console.warn('[updatePoster] filme sem id no banco — poster não persistido', props.movie)
   }
 }
 
 const director = computed(() => {
   const crew = details.value?.credits?.crew || []
-  return crew.find(c => c.job === 'Director')?.name || null
+  const d = crew.find(c => c.job === 'Director')?.name
+  if (d) return d
+  // Séries não têm diretor único — usa o(s) criador(es)
+  const creators = (details.value?.created_by || []).map(c => c.name)
+  return creators.length ? creators.join(', ') : null
 })
 
 const myReview = computed(() =>
   (props.movie?.reviews || []).find(r => r.user_id === auth.user?.id)
 )
 const isOnWatchlist = computed(() =>
-  moviesStore.watchlist.some(w => w.tmdb_id === props.movie?.tmdb_id)
+  moviesStore.watchlist.some(w => w.tmdb_id === props.movie?.tmdb_id && w.media_type === mediaType)
 )
 const otherReview = computed(() =>
   (props.movie?.reviews || []).find(r => r.user_id !== auth.user?.id)
@@ -231,7 +246,18 @@ onMounted(async () => {
   }
   moviesStore.fetchWatchlist()
   try {
-    details.value = await getMovieDetails(props.movie.tmdb_id)
+    const raw = mediaType === 'tv'
+      ? await getTvDetails(props.movie.tmdb_id)
+      : await getMovieDetails(props.movie.tmdb_id)
+    if (raw) {
+      raw.title = raw.title || raw.name
+      raw.release_date = raw.release_date || raw.first_air_date
+    }
+    details.value = raw
+    // Backfill do diretor: persiste no banco se o filme já está salvo e ainda não tem
+    if (props.movie.id && !props.movie.director && director.value) {
+      moviesStore.saveDirector(props.movie.id, director.value).catch(() => {})
+    }
   } finally {
     loading.value = false
   }
@@ -276,6 +302,8 @@ async function addToWishlist() {
       title: props.movie.title,
       poster_url: props.movie.poster_url,
       year: props.movie.year,
+      media_type: props.movie.media_type,
+      is_anime: props.movie.is_anime,
     })
   } catch (e) {
     saveError.value = e.message

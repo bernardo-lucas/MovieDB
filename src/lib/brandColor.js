@@ -1,5 +1,4 @@
-const COLORS = ['#105ed3', '#F5C200', '#e0731a', '#0EA05A', '#5633d4', '#E01A2B']
-
+// Identidade vermelha: o logo "DB" usa sempre o vermelho da marca.
 export function randomBrandColor() {
-  return COLORS[Math.floor(Math.random() * COLORS.length)]
+  return 'var(--red)'
 }

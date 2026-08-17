@@ -20,6 +20,22 @@
                 {{ copied ? 'Copiado!' : 'Copiar código' }}
               </button>
             </div>
+            <div v-if="members.length" class="fm-members">
+              <p class="fm-members-label">Membros</p>
+              <button v-for="m in members" :key="m.id" class="fm-member" @click="emit('view-profile', m.id)">
+                <span class="fm-member-av">
+                  <img v-if="m.avatar_url" :src="m.avatar_url" alt="" />
+                  <template v-else>{{ (m.first_name?.[0] || m.email?.[0] || '?').toUpperCase() }}</template>
+                </span>
+                <span class="fm-member-name">
+                  {{ m.first_name || m.email?.split('@')[0] }}{{ m.last_name ? ' ' + m.last_name : '' }}
+                  <em v-if="m.id === auth.user?.id">(você)</em>
+                </span>
+                <svg class="fm-opt-arrow" width="14" height="14" viewBox="0 0 14 14" fill="none">
+                  <path d="M4 7h6M7 4l3 3-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
             <button class="fm-leave" @click="leaveFamily">{{ leaving ? 'Saindo…' : 'Sair da família' }}</button>
           </div>
         </template>
@@ -118,12 +134,19 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useAuthStore } from '../stores/auth'
 import { supabase } from '../lib/supabase'
 
-const emit = defineEmits(['close', 'changed'])
+const props = defineProps({ allUsers: { type: Array, default: () => [] } })
+const emit = defineEmits(['close', 'changed', 'view-profile'])
 const auth = useAuthStore()
+
+const members = computed(() => {
+  const fid = auth.profile?.family_id
+  if (!fid) return []
+  return (props.allUsers || []).filter(u => u.family_id === fid)
+})
 
 const mode            = ref(null)
 const familyNameInput = ref('')
@@ -227,7 +250,7 @@ function copyCode() {
   align-items: center;
   gap: 0.9rem;
   padding: 1rem;
-  background: #fff;
+  background: var(--surface-raised);
   border: 1.5px solid var(--beige-border);
   border-radius: 12px;
   cursor: pointer;
@@ -307,6 +330,28 @@ function copyCode() {
   letter-spacing: 0.04em;
 }
 
+/* ── Membros ── */
+.fm-members { display: flex; flex-direction: column; gap: 0.3rem; }
+.fm-members-label {
+  font-size: 0.62rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.12em; color: var(--muted); margin-bottom: 0.15rem;
+}
+.fm-member {
+  display: flex; align-items: center; gap: 0.65rem; width: 100%;
+  background: var(--surface-raised); border: 1.5px solid var(--beige-border);
+  border-radius: 10px; padding: 0.5rem 0.7rem; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; text-align: left; transition: border-color 0.15s;
+}
+.fm-member:hover { border-color: var(--black); opacity: 1; transform: none; }
+.fm-member-av {
+  width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; overflow: hidden;
+  background: var(--fill-strong); color: #fff; font-size: 0.72rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.fm-member-av img { width: 100%; height: 100%; object-fit: cover; }
+.fm-member-name { flex: 1; min-width: 0; font-size: 0.84rem; font-weight: 600; color: var(--black); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fm-member-name em { font-style: normal; color: var(--muted2); font-weight: 500; font-size: 0.74rem; }
+
 /* ── Código ── */
 .fm-invite-box {
   background: var(--beige);
@@ -338,7 +383,7 @@ function copyCode() {
   font-size: 0.72rem;
   font-weight: 700;
   color: var(--muted);
-  background: #fff;
+  background: var(--surface-raised);
   border: 1.5px solid var(--beige-border);
   border-radius: 7px;
   padding: 0.3rem 0.7rem;

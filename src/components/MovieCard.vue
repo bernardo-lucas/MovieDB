@@ -1,6 +1,5 @@
 <template>
   <div class="movie-card" @click="emit('open', movie)">
-    <div class="card-accent" :style="`background:${accentColor}`" />
     <img
       v-if="movie.poster_url"
       :src="movie.poster_url"
@@ -29,15 +28,6 @@ import { computed } from 'vue'
 import { useAuthStore } from '../stores/auth'
 import { PhStar } from '@phosphor-icons/vue'
 
-// Lê as variáveis CSS em runtime para ficar em sincronia com o :root
-function cssVar(name) {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
-}
-const COLORS = computed(() => [
-  cssVar('--blue'), cssVar('--yellow'), cssVar('--orange'),
-  cssVar('--green'), cssVar('--purple'), cssVar('--red'),
-])
-
 const props = defineProps({
   movie: Object,
   allUsers: Array,
@@ -45,8 +35,6 @@ const props = defineProps({
 })
 const emit = defineEmits(['open'])
 const auth = useAuthStore()
-
-const accentColor = computed(() => COLORS.value[props.index % COLORS.value.length])
 
 const myRating = computed(() => {
   const r = (props.movie.reviews || []).find(rv => rv.user_id === auth.user?.id)
